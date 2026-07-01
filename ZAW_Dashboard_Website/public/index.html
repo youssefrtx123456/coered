@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ZAW Ultimate Dashboard</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="noise"></div>
+  <header class="nav">
+    <a class="logo" href="#home"><span>Z</span><strong>ZAW Ultimate</strong></a>
+    <nav>
+      <a href="#plans">الرتب</a>
+      <a href="#features">المميزات</a>
+      <a href="#dashboard">لوحة التحكم</a>
+      <a id="supportLink" href="#">الدعم</a>
+    </nav>
+    <div class="navActions">
+      <button id="discordLoginBtn" class="btn ghost">دخول Discord</button>
+      <button id="adminOpenBtn" class="btn primary">Admin</button>
+      <button id="logoutBtn" class="btn danger hidden">خروج</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="home" class="hero">
+      <div class="heroText">
+        <span class="eyebrow">منصة استضافة بوتات Discord</span>
+        <h1>موقع تحكم خرافي لإدارة كل بوتات ZAW من مكان واحد.</h1>
+        <p>أدمن كامل يتحكم في التشغيل والحذف والإعدادات، وعضو عادي يدخل بحسابه Discord يشوف رتبته، بوتاته، ويطلب ترقية.</p>
+        <div class="heroActions">
+          <button class="btn primary big" onclick="scrollToId('dashboard')">افتح لوحة التحكم</button>
+          <button class="btn glass big" onclick="scrollToId('plans')">شوف الرتب</button>
+        </div>
+        <div class="heroStats">
+          <div><b id="statTotal">0</b><span>بوت</span></div>
+          <div><b id="statRunning">0</b><span>يعمل</span></div>
+          <div><b id="statGuilds">0</b><span>سيرفر</span></div>
+        </div>
+      </div>
+      <div class="heroCard">
+        <div class="orb one"></div>
+        <div class="orb two"></div>
+        <div class="consoleWindow">
+          <div class="consoleTop"><i></i><i></i><i></i><span>live-control.js</span></div>
+          <pre id="liveConsole">Initializing ZAW dashboard...
+Loading plans...
+Waiting for login...</pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section">
+      <div class="sectionTitle">
+        <span class="eyebrow">أقوى تحكم</span>
+        <h2>مصمم للإدارة والعضو في نفس الوقت</h2>
+      </div>
+      <div class="featureGrid">
+        <article><span>01</span><h3>Admin Control</h3><p>تشغيل، إيقاف، Restart، حذف، Logs، إعدادات JSON لكل قالب.</p></article>
+        <article><span>02</span><h3>Member Portal</h3><p>دخول Discord، عرض الرتبة، البوتات، الحالة، وطلبات الشراء.</p></article>
+        <article><span>03</span><h3>Plans Store</h3><p>رتب كثيرة جاهزة للعرض والشراء، مع سجل طلبات للإدارة.</p></article>
+        <article><span>04</span><h3>Bot API Ready</h3><p>الموقع منفصل ويتصل بسيرفر البوت عبر API آمن.</p></article>
+      </div>
+    </section>
+
+    <section id="plans" class="section">
+      <div class="sectionTitle row">
+        <div><span class="eyebrow">شراء الرتب</span><h2>خطط جاهزة للتوسع</h2></div>
+        <button class="btn glass" onclick="loadPlans()">تحديث الرتب</button>
+      </div>
+      <div id="plansGrid" class="plansGrid"></div>
+    </section>
+
+    <section id="dashboard" class="section dashboardShell">
+      <div class="sectionTitle row">
+        <div><span class="eyebrow">Dashboard</span><h2 id="dashboardTitle">سجل دخولك للبدء</h2></div>
+        <div id="sessionPill" class="pill">Guest</div>
+      </div>
+
+      <div id="guestPanel" class="splitPanel">
+        <div class="loginCard">
+          <h3>دخول الأدمن</h3>
+          <p>اكتب كلمة السر الإدارية للتحكم الكامل في كل البوتات.</p>
+          <input id="adminPassword" type="password" placeholder="Admin password">
+          <button class="btn primary full" onclick="adminLogin()">دخول بكلمة السر</button>
+          <small id="adminLoginMsg"></small>
+        </div>
+        <div class="loginCard member">
+          <h3>دخول الأعضاء</h3>
+          <p>ادخل بحسابك Discord عشان تشوف رتبتك وبوتاتك وتشتري ترقيات.</p>
+          <button class="btn discord full" onclick="location.href='/auth/discord/start'">Login with Discord</button>
+          <small>لا يتم تخزين التوكن الخاص بك. يتم استخدام OAuth identify فقط.</small>
+        </div>
+      </div>
+
+      <div id="adminPanel" class="hidden">
+        <div class="adminGrid metrics">
+          <div class="metric"><span>كل البوتات</span><b id="mTotal">0</b></div>
+          <div class="metric"><span>يعمل الآن</span><b id="mRunning">0</b></div>
+          <div class="metric"><span>أخطاء</span><b id="mErrors">0</b></div>
+          <div class="metric"><span>الذاكرة MB</span><b id="mMemory">0</b></div>
+        </div>
+        <div class="dashboardTabs">
+          <button class="tab active" onclick="switchAdminTab('bots')">البوتات</button>
+          <button class="tab" onclick="switchAdminTab('logs')">Logs</button>
+          <button class="tab" onclick="switchAdminTab('users')">المستخدمين</button>
+          <button class="tab" onclick="switchAdminTab('settings')">الإعدادات</button>
+          <button class="btn glass" onclick="loadAdmin()">تحديث</button>
+        </div>
+        <div id="adminBots" class="dashCard"></div>
+        <div id="adminLogs" class="dashCard hidden"></div>
+        <div id="adminUsers" class="dashCard hidden"></div>
+        <div id="adminSettings" class="dashCard hidden"></div>
+      </div>
+
+      <div id="memberPanel" class="hidden">
+        <div class="memberHero">
+          <div><span class="eyebrow">Member Portal</span><h3 id="memberName">مرحبا</h3><p id="memberPlan">رتبتك تظهر هنا بعد التحميل.</p></div>
+          <button class="btn primary" onclick="openCreateBot()">إنشاء بوت جديد</button>
+        </div>
+        <div id="memberBots" class="cardsGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="createBotDialog" class="modal">
+    <form method="dialog" class="modalBox" onsubmit="event.preventDefault(); createBot();">
+      <button class="close" onclick="createBotDialog.close()" type="button">×</button>
+      <h3>إنشاء بوت جديد</h3>
+      <select id="botType">
+        <option value="ticket">Ticket Bot</option>
+        <option value="system">System Bot</option>
+        <option value="ai">AI Bot</option>
+        <option value="moderation">Moderation Bot</option>
+        <option value="broadcast">Broadcast Bot</option>
+        <option value="tempvoice">Temp Voice Bot</option>
+        <option value="uptime">Uptime Bot</option>
+      </select>
+      <input id="botName" placeholder="اسم البوت">
+      <input id="botClientId" placeholder="Client ID">
+      <textarea id="botToken" placeholder="Bot Token"></textarea>
+      <button class="btn primary full" type="submit">إنشاء وتشغيل</button>
+      <small id="createBotMsg"></small>
+    </form>
+  </dialog>
+
+  <dialog id="settingsDialog" class="modal">
+    <form method="dialog" class="modalBox wide" onsubmit="event.preventDefault(); saveSettings();">
+      <button class="close" onclick="settingsDialog.close()" type="button">×</button>
+      <h3>تعديل إعدادات القالب</h3>
+      <input id="settingsBotId" readonly>
+      <textarea id="settingsJson" class="codeArea"></textarea>
+      <button class="btn primary full" type="submit">حفظ الإعدادات</button>
+      <small id="settingsMsg"></small>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
